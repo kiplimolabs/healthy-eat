@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env
+*.log
+kenyan-meal-tracker-gemini-integration-guide.md

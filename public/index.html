@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kenyan Meal Tracker — Gemini Nutrition Analyzer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Kenyan Meal Tracker</h1>
+        <p class="subtitle">
+          Log meals in English, Swahili, or Sheng — powered by KFCT 2018 &amp; Gemini
+        </p>
+      </header>
+
+      <section class="card">
+        <form id="meal-form" class="meal-form">
+          <div class="field">
+            <label for="meal-text">What did you eat?</label>
+            <textarea
+              id="meal-text"
+              rows="3"
+              placeholder="e.g., Ugali, sukuma wiki na robo beef choma"
+              required
+            ></textarea>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="meal-type">Meal Type</label>
+              <select id="meal-type">
+                <option value="">Auto-detect</option>
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+              </select>
+            </div>
+            <button type="submit" id="analyze-btn" class="btn-primary">
+              Analyze Meal
+            </button>
+          </div>
+        </form>
+
+        <div class="examples">
+          <span>Try:</span>
+          <button type="button" class="chip" data-meal="Ugali, sukuma wiki na robo beef choma">
+            Ugali, sukuma wiki na robo beef choma
+          </button>
+          <button type="button" class="chip" data-meal="Chapati mbili na madondo">
+            Chapati mbili na madondo
+          </button>
+          <button type="button" class="chip" data-meal="Chai ya rangi bila sukari na mandazi mbili">
+            Chai ya rangi bila sukari na mandazi mbili
+          </button>
+          <button type="button" class="chip" data-meal="Smokie pasua na chipo mwitu">
+            Smokie pasua na chipo mwitu
+          </button>
+        </div>
+
+        <p id="status-msg" class="status" hidden></p>
+      </section>
+
+      <section id="confirmation-card" class="card" hidden>
+        <div class="card-header">
+          <h2>Review &amp; Confirm Meal</h2>
+          <span id="meal-type-badge" class="badge"></span>
+        </div>
+        <p id="meal-summary" class="summary"></p>
+
+        <div id="clarification-box" class="clarification" hidden>
+          <strong>Clarification suggested:</strong>
+          <ul id="clarification-list"></ul>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Portion (g)</th>
+                <th>Kcal</th>
+                <th>Protein</th>
+                <th>Carbs</th>
+                <th>Fat</th>
+                <th>Fiber</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+            <tfoot>
+              <tr>
+                <th>Totals</th>
+                <th id="total-grams">0g</th>
+                <th id="total-kcal">0</th>
+                <th id="total-protein">0g</th>
+                <th id="total-carbs">0g</th>
+                <th id="total-fat">0g</th>
+                <th id="total-fiber">0g</th>
+                <th></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="confirm-log-btn" class="btn-primary">
+            Confirm &amp; Log Meal
+          </button>
+        </div>
+      </section>
+
+      <section id="logged-section" class="card" hidden>
+        <h2>Today's Logged Meals</h2>
+        <ul id="logged-list" class="logged-list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

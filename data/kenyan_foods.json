@@ -1,0 +1,263 @@
+[
+  {
+    "food_id": "ke_ugali_white_maize",
+    "canonical_name": "Ugali (White Maize Meal)",
+    "aliases": ["ugali", "sima", "posho", "ugali wa mahindi", "obokima"],
+    "category": "starch",
+    "per_100g": {
+      "energy_kcal": 131,
+      "protein_g": 2.7,
+      "carbs_g": 28.4,
+      "fat_g": 0.7,
+      "fiber_g": 2.2
+    },
+    "portions": [
+      { "unit": "small mound (1 fist)", "grams": 180 },
+      { "unit": "medium serving", "grams": 280 },
+      { "unit": "large serving", "grams": 400 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_sukuma_wiki_cooked",
+    "canonical_name": "Sukuma Wiki (Sautéed Collard Greens)",
+    "aliases": ["sukuma", "sukuma wiki", "kales", "skuma", "skumaa"],
+    "category": "vegetable",
+    "per_100g": {
+      "energy_kcal": 78,
+      "protein_g": 2.9,
+      "carbs_g": 6.4,
+      "fat_g": 4.8,
+      "fiber_g": 3.5
+    },
+    "portions": [
+      { "unit": "half cup", "grams": 80 },
+      { "unit": "1 cup", "grams": 150 },
+      { "unit": "large serving", "grams": 220 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_githeri_boiled_fried",
+    "canonical_name": "Githeri (Maize and Beans, lightly fried)",
+    "aliases": ["githeri", "nyoyo", "mutheri", "maize and beans"],
+    "category": "mixed_dish",
+    "per_100g": {
+      "energy_kcal": 146,
+      "protein_g": 6.1,
+      "carbs_g": 23.2,
+      "fat_g": 3.2,
+      "fiber_g": 5.4
+    },
+    "portions": [
+      { "unit": "1 cup", "grams": 200 },
+      { "unit": "standard plate", "grams": 320 },
+      { "unit": "large bowl", "grams": 450 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_nyama_choma_beef",
+    "canonical_name": "Nyama Choma (Roasted Beef)",
+    "aliases": ["nyama choma", "choma", "roasted beef", "beef choma"],
+    "category": "protein",
+    "per_100g": {
+      "energy_kcal": 248,
+      "protein_g": 27.5,
+      "carbs_g": 0.0,
+      "fat_g": 15.1,
+      "fiber_g": 0.0
+    },
+    "portions": [
+      { "unit": "quarter kilo (robo)", "grams": 250 },
+      { "unit": "half kilo (nusu)", "grams": 500 },
+      { "unit": "100g serving", "grams": 100 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_chapati_brown_white",
+    "canonical_name": "Chapati (Pan-fried Flatbread)",
+    "aliases": ["chapati", "chapo", "chapatis"],
+    "category": "starch",
+    "per_100g": {
+      "energy_kcal": 297,
+      "protein_g": 7.8,
+      "carbs_g": 46.5,
+      "fat_g": 9.1,
+      "fiber_g": 2.9
+    },
+    "portions": [
+      { "unit": "1 small chapati", "grams": 70 },
+      { "unit": "1 medium chapati", "grams": 100 },
+      { "unit": "1 large chapati", "grams": 130 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_chai_milk_sugar",
+    "canonical_name": "Kenyan Chai (Milk Tea with Sugar)",
+    "aliases": ["chai", "chai ya maziwa", "tea with milk", "milk tea"],
+    "category": "beverage",
+    "per_100g": {
+      "energy_kcal": 58,
+      "protein_g": 1.7,
+      "carbs_g": 8.4,
+      "fat_g": 1.9,
+      "fiber_g": 0.0
+    },
+    "portions": [
+      { "unit": "1 standard mug", "grams": 250 },
+      { "unit": "1 small cup", "grams": 180 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_chai_ya_rangi",
+    "canonical_name": "Chai ya Rangi (Black Tea, Unsweetened)",
+    "aliases": ["chai ya rangi", "black tea", "strungi", "chai bila maziwa"],
+    "category": "beverage",
+    "per_100g": {
+      "energy_kcal": 1,
+      "protein_g": 0.0,
+      "carbs_g": 0.2,
+      "fat_g": 0.0,
+      "fiber_g": 0.0
+    },
+    "portions": [
+      { "unit": "1 standard mug", "grams": 250 },
+      { "unit": "1 small cup", "grams": 180 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_mandazi",
+    "canonical_name": "Mandazi (Fried Doughnut)",
+    "aliases": ["mandazi", "mahamri", "maandazi", "ndazi"],
+    "category": "starch",
+    "per_100g": {
+      "energy_kcal": 342,
+      "protein_g": 6.8,
+      "carbs_g": 51.2,
+      "fat_g": 12.1,
+      "fiber_g": 2.1
+    },
+    "portions": [
+      { "unit": "1 small mandazi", "grams": 55 },
+      { "unit": "1 medium mandazi", "grams": 80 },
+      { "unit": "1 large mandazi", "grams": 110 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_madondo_beans_stew",
+    "canonical_name": "Madondo (Kenyan Stewed Beans)",
+    "aliases": ["madondo", "maharagwe", "beans stew", "ndondo"],
+    "category": "protein",
+    "per_100g": {
+      "energy_kcal": 127,
+      "protein_g": 7.4,
+      "carbs_g": 18.6,
+      "fat_g": 2.5,
+      "fiber_g": 6.2
+    },
+    "portions": [
+      { "unit": "half cup", "grams": 110 },
+      { "unit": "1 cup", "grams": 200 },
+      { "unit": "standard bowl", "grams": 280 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_smokie_beef",
+    "canonical_name": "Beef Smokie Sausage",
+    "aliases": ["smokie", "smokie pasua", "beef smokie", "sausage"],
+    "category": "protein",
+    "per_100g": {
+      "energy_kcal": 275,
+      "protein_g": 12.5,
+      "carbs_g": 4.2,
+      "fat_g": 23.1,
+      "fiber_g": 0.0
+    },
+    "portions": [
+      { "unit": "1 smokie", "grams": 45 },
+      { "unit": "2 smokies", "grams": 90 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_kachumbari",
+    "canonical_name": "Kachumbari (Fresh Tomato and Onion Salad)",
+    "aliases": ["kachumbari", "tomato onion salad", "salsa"],
+    "category": "vegetable",
+    "per_100g": {
+      "energy_kcal": 24,
+      "protein_g": 1.0,
+      "carbs_g": 4.9,
+      "fat_g": 0.2,
+      "fiber_g": 1.4
+    },
+    "portions": [
+      { "unit": "2 tbsp", "grams": 30 },
+      { "unit": "half cup", "grams": 75 },
+      { "unit": "1 cup", "grams": 150 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_chipo_mwitu",
+    "canonical_name": "Chipo Mwitu (Street-Fried Potato Chips)",
+    "aliases": ["chipo", "chipo mwitu", "chips", "french fries", "viazi karai"],
+    "category": "starch",
+    "per_100g": {
+      "energy_kcal": 289,
+      "protein_g": 3.4,
+      "carbs_g": 36.8,
+      "fat_g": 14.2,
+      "fiber_g": 3.2
+    },
+    "portions": [
+      { "unit": "small packet", "grams": 150 },
+      { "unit": "regular portion", "grams": 220 },
+      { "unit": "large portion", "grams": 320 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_mayai_boiled",
+    "canonical_name": "Mayai Chemsha (Boiled Egg)",
+    "aliases": ["mayai", "mayai pasua", "boiled egg", "egg"],
+    "category": "protein",
+    "per_100g": {
+      "energy_kcal": 155,
+      "protein_g": 12.6,
+      "carbs_g": 1.1,
+      "fat_g": 10.6,
+      "fiber_g": 0.0
+    },
+    "portions": [
+      { "unit": "1 boiled egg", "grams": 50 },
+      { "unit": "2 boiled eggs", "grams": 100 }
+    ],
+    "source": "KFCT_2018"
+  },
+  {
+    "food_id": "ke_matumbo_stew",
+    "canonical_name": "Matumbo (Kenyan Beef Tripe Stew)",
+    "aliases": ["matumbo", "tripe", "beef tripe", "matumbo stew"],
+    "category": "protein",
+    "per_100g": {
+      "energy_kcal": 138,
+      "protein_g": 16.4,
+      "carbs_g": 2.8,
+      "fat_g": 6.7,
+      "fiber_g": 0.5
+    },
+    "portions": [
+      { "unit": "1 cup", "grams": 180 },
+      { "unit": "standard serving", "grams": 250 }
+    ],
+    "source": "KFCT_2018"
+  }
+]
