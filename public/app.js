@@ -1,3 +1,6 @@
+const LOG_STORAGE_KEY = "healthyEat_loggedMeals";
+const USER_NAME_KEY = "healthyEat_userName";
+
 export async function analyzeMeal(mealText, mealType) {
   const res = await fetch("/api/meals/analyze", {
     method: "POST",
@@ -16,150 +19,162 @@ export async function analyzeMeal(mealText, mealType) {
   return res.json();
 }
 
+export async function suggestMeals(mealTime, setting, preferences, recentMeals) {
+  const res = await fetch("/api/meals/suggest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      mealTime,
+      setting,
+      preferences: preferences || undefined,
+      recentMeals: recentMeals?.length ? recentMeals : undefined,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Unable to fetch suggestions");
+  }
+
+  return res.json();
+}
+
+// --- USER ONBOARDING ---
+const onboardingCard = document.getElementById("onboarding-card");
+const onboardingForm = document.getElementById("onboarding-form");
+const userNameInput = document.getElementById("user-name-input");
+const appShell = document.getElementById("app-shell");
+const greetingTitle = document.getElementById("greeting-title");
+const changeNameBtn = document.getElementById("change-name-btn");
+
+function showAppForUser(name) {
+  greetingTitle.textContent = `Karibu ${name}`;
+  onboardingCard.hidden = true;
+  appShell.hidden = false;
+}
+
+function showOnboarding() {
+  const existing = localStorage.getItem(USER_NAME_KEY) || "";
+  userNameInput.value = existing;
+  appShell.hidden = true;
+  onboardingCard.hidden = false;
+  userNameInput.focus();
+}
+
+const savedName = localStorage.getItem(USER_NAME_KEY)?.trim();
+if (savedName) {
+  showAppForUser(savedName);
+} else {
+  showOnboarding();
+}
+
+onboardingForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = userNameInput.value.trim();
+  if (!name) return;
+  localStorage.setItem(USER_NAME_KEY, name);
+  showAppForUser(name);
+});
+
+changeNameBtn.addEventListener("click", () => {
+  showOnboarding();
+});
+
+// Tab switching
+document.querySelectorAll(".tab").forEach((tabBtn) => {
+  tabBtn.addEventListener("click", () => {
+    const target = tabBtn.dataset.tab;
+    document.querySelectorAll(".tab").forEach((b) => {
+      const active = b === tabBtn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    document.getElementById("tab-log").hidden = target !== "log";
+    document.getElementById("tab-suggest").hidden = target !== "suggest";
+  });
+});
+
+// --- TAB 1: LOG A MEAL ---
 const form = document.getElementById("meal-form");
 const mealTextInput = document.getElementById("meal-text");
 const mealTypeSelect = document.getElementById("meal-type");
 const analyzeBtn = document.getElementById("analyze-btn");
 const statusMsg = document.getElementById("status-msg");
-const confirmationCard = document.getElementById("confirmation-card");
-const mealTypeBadge = document.getElementById("meal-type-badge");
+const feedbackCard = document.getElementById("feedback-card");
 const mealSummary = document.getElementById("meal-summary");
-const clarificationBox = document.getElementById("clarification-box");
-const clarificationList = document.getElementById("clarification-list");
-const itemsBody = document.getElementById("items-body");
+const heavinessBadge = document.getElementById("heaviness-badge");
+const verdictBadge = document.getElementById("verdict-badge");
+const mealFeedback = document.getElementById("meal-feedback");
+const highlightsRow = document.getElementById("highlights-row");
+const suggestionTip = document.getElementById("suggestion-tip");
 const confirmLogBtn = document.getElementById("confirm-log-btn");
 const loggedSection = document.getElementById("logged-section");
 const loggedList = document.getElementById("logged-list");
+const clearLogBtn = document.getElementById("clear-log-btn");
 
 let currentAnalysis = null;
 
-function setStatus(message, isError = false) {
-  statusMsg.textContent = message;
-  statusMsg.classList.toggle("error", isError);
-  statusMsg.hidden = !message;
+function loadLoggedMeals() {
+  try {
+    return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
 }
 
-function round1(n) {
-  return Math.round(n * 10) / 10;
+function saveLoggedMeals(meals) {
+  localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(meals.slice(0, 15)));
 }
 
-function renderTotals(items) {
-  const totals = items.reduce(
-    (acc, item) => {
-      acc.grams += item.estimated_grams;
-      acc.kcal += item.nutrition.energy_kcal;
-      acc.protein += item.nutrition.protein_g;
-      acc.carbs += item.nutrition.carbs_g;
-      acc.fat += item.nutrition.fat_g;
-      acc.fiber += item.nutrition.fiber_g;
-      return acc;
-    },
-    { grams: 0, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
-  );
-
-  currentAnalysis.totals = {
-    energy_kcal: Math.round(totals.kcal),
-    protein_g: round1(totals.protein),
-    carbs_g: round1(totals.carbs),
-    fat_g: round1(totals.fat),
-    fiber_g: round1(totals.fiber),
+function formatVerdict(verdict) {
+  const labels = {
+    great: "Great meal",
+    good: "Good meal",
+    okay: "Okay",
+    needs_balance: "Needs balance",
   };
-
-  document.getElementById("total-grams").textContent = `${Math.round(totals.grams)}g`;
-  document.getElementById("total-kcal").textContent = String(currentAnalysis.totals.energy_kcal);
-  document.getElementById("total-protein").textContent = `${currentAnalysis.totals.protein_g}g`;
-  document.getElementById("total-carbs").textContent = `${currentAnalysis.totals.carbs_g}g`;
-  document.getElementById("total-fat").textContent = `${currentAnalysis.totals.fat_g}g`;
-  document.getElementById("total-fiber").textContent = `${currentAnalysis.totals.fiber_g}g`;
+  return labels[verdict] || verdict;
 }
 
-function renderConfirmation(analysis) {
-  currentAnalysis = structuredClone(analysis);
-  // Keep original per-gram baselines so user edits scale macros accurately
-  const baselines = currentAnalysis.items.map((item) => {
-    const g = item.estimated_grams > 0 ? item.estimated_grams : 1;
-    return {
-      kcalPerG: item.nutrition.energy_kcal / g,
-      proteinPerG: item.nutrition.protein_g / g,
-      carbsPerG: item.nutrition.carbs_g / g,
-      fatPerG: item.nutrition.fat_g / g,
-      fiberPerG: item.nutrition.fiber_g / g,
-    };
-  });
-
-  mealTypeBadge.textContent = currentAnalysis.meal_type;
-  mealSummary.textContent = currentAnalysis.meal_summary;
-
-  if (
-    currentAnalysis.needs_clarification &&
-    currentAnalysis.clarification_questions?.length > 0
-  ) {
-    clarificationList.innerHTML = "";
-    for (const q of currentAnalysis.clarification_questions) {
-      const li = document.createElement("li");
-      li.textContent = q;
-      clarificationList.appendChild(li);
-    }
-    clarificationBox.hidden = false;
-  } else {
-    clarificationBox.hidden = true;
+function renderLoggedMeals() {
+  const meals = loadLoggedMeals();
+  loggedList.innerHTML = "";
+  if (meals.length === 0) {
+    loggedSection.hidden = true;
+    return;
   }
 
-  itemsBody.innerHTML = "";
-  currentAnalysis.items.forEach((item, idx) => {
-    const tr = document.createElement("tr");
-    const sourceLabel = item.matched_food_id ? "KFCT DB" : "Estimated";
+  for (const m of meals) {
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>[${m.meal_type}] ${m.meal_summary}</strong> — ${m.heaviness} meal (${formatVerdict(m.verdict)})<br /><small>${m.feedback}</small>`;
+    loggedList.appendChild(li);
+  }
+  loggedSection.hidden = false;
+}
 
-    tr.innerHTML = `
-      <td>
-        <strong>${item.canonical_name}</strong><br />
-        <small>${item.quantity_label}</small>
-      </td>
-      <td>
-        <input
-          type="number"
-          min="0"
-          max="5000"
-          step="5"
-          class="grams-input"
-          value="${Math.round(item.estimated_grams)}"
-          data-idx="${idx}"
-        />
-      </td>
-      <td data-cell="kcal-${idx}">${Math.round(item.nutrition.energy_kcal)}</td>
-      <td data-cell="protein-${idx}">${round1(item.nutrition.protein_g)}g</td>
-      <td data-cell="carbs-${idx}">${round1(item.nutrition.carbs_g)}g</td>
-      <td data-cell="fat-${idx}">${round1(item.nutrition.fat_g)}g</td>
-      <td data-cell="fiber-${idx}">${round1(item.nutrition.fiber_g)}g</td>
-      <td>${sourceLabel} (${Math.round(item.confidence * 100)}%)</td>
-    `;
+function setStatus(el, message, isError = false) {
+  el.textContent = message;
+  el.classList.toggle("error", isError);
+  el.hidden = !message;
+}
 
-    const input = tr.querySelector("input");
-    input.addEventListener("input", () => {
-      const newGrams = Math.max(0, Number(input.value) || 0);
-      const base = baselines[idx];
-      item.estimated_grams = newGrams;
-      item.nutrition = {
-        energy_kcal: Math.round(base.kcalPerG * newGrams),
-        protein_g: round1(base.proteinPerG * newGrams),
-        carbs_g: round1(base.carbsPerG * newGrams),
-        fat_g: round1(base.fatPerG * newGrams),
-        fiber_g: round1(base.fiberPerG * newGrams),
-      };
+function renderFeedback(analysis) {
+  currentAnalysis = analysis;
+  mealSummary.textContent = analysis.meal_summary;
+  heavinessBadge.textContent = `${analysis.heaviness} meal`;
+  verdictBadge.textContent = formatVerdict(analysis.verdict);
+  mealFeedback.textContent = analysis.feedback;
+  suggestionTip.textContent = analysis.suggestion_tip;
 
-      tr.querySelector(`[data-cell="kcal-${idx}"]`).textContent = String(item.nutrition.energy_kcal);
-      tr.querySelector(`[data-cell="protein-${idx}"]`).textContent = `${item.nutrition.protein_g}g`;
-      tr.querySelector(`[data-cell="carbs-${idx}"]`).textContent = `${item.nutrition.carbs_g}g`;
-      tr.querySelector(`[data-cell="fat-${idx}"]`).textContent = `${item.nutrition.fat_g}g`;
-      tr.querySelector(`[data-cell="fiber-${idx}"]`).textContent = `${item.nutrition.fiber_g}g`;
-      renderTotals(currentAnalysis.items);
-    });
+  highlightsRow.innerHTML = "";
+  for (const tag of analysis.highlights || []) {
+    const span = document.createElement("span");
+    span.className = "highlight-tag";
+    span.textContent = tag;
+    highlightsRow.appendChild(span);
+  }
 
-    itemsBody.appendChild(tr);
-  });
-
-  renderTotals(currentAnalysis.items);
-  confirmationCard.hidden = false;
+  feedbackCard.hidden = false;
 }
 
 document.querySelectorAll(".chip").forEach((btn) => {
@@ -174,15 +189,15 @@ form.addEventListener("submit", async (e) => {
   if (!mealText) return;
 
   analyzeBtn.disabled = true;
-  setStatus("Analyzing meal with Gemini & KFCT database...");
-  confirmationCard.hidden = true;
+  setStatus(statusMsg, "Looking it up...");
+  feedbackCard.hidden = true;
 
   try {
     const result = await analyzeMeal(mealText, mealTypeSelect.value);
-    renderConfirmation(result);
-    setStatus("");
+    renderFeedback(result);
+    setStatus(statusMsg, "");
   } catch (err) {
-    setStatus(err.message || "Failed to analyze meal", true);
+    setStatus(statusMsg, err.message || "Failed to check meal", true);
   } finally {
     analyzeBtn.disabled = false;
   }
@@ -190,11 +205,133 @@ form.addEventListener("submit", async (e) => {
 
 confirmLogBtn.addEventListener("click", () => {
   if (!currentAnalysis) return;
-  const li = document.createElement("li");
-  li.textContent = `[${currentAnalysis.meal_type}] ${currentAnalysis.meal_summary} — ${currentAnalysis.totals.energy_kcal} kcal (P: ${currentAnalysis.totals.protein_g}g, C: ${currentAnalysis.totals.carbs_g}g, F: ${currentAnalysis.totals.fat_g}g)`;
-  loggedList.prepend(li);
-  loggedSection.hidden = false;
-  confirmationCard.hidden = true;
+  const meals = loadLoggedMeals();
+  meals.unshift({
+    meal_type: currentAnalysis.meal_type,
+    meal_summary: currentAnalysis.meal_summary,
+    heaviness: currentAnalysis.heaviness,
+    verdict: currentAnalysis.verdict,
+    feedback: currentAnalysis.feedback,
+  });
+  saveLoggedMeals(meals);
+  renderLoggedMeals();
+  feedbackCard.hidden = true;
   mealTextInput.value = "";
-  setStatus("Meal logged!");
+  setStatus(statusMsg, "Saved.");
+});
+
+clearLogBtn.addEventListener("click", () => {
+  localStorage.removeItem(LOG_STORAGE_KEY);
+  renderLoggedMeals();
+});
+
+renderLoggedMeals();
+
+// --- TAB 2: MEAL SUGGESTIONS ---
+const suggestForm = document.getElementById("suggest-form");
+const suggestPrefs = document.getElementById("suggest-prefs");
+const suggestBtn = document.getElementById("suggest-btn");
+const suggestStatus = document.getElementById("suggest-status");
+const suggestionsResult = document.getElementById("suggestions-result");
+const suggestionsHeading = document.getElementById("suggestions-heading");
+const suggestionsIntro = document.getElementById("suggestions-intro");
+const suggestionsGrid = document.getElementById("suggestions-grid");
+const skipBox = document.getElementById("skip-box");
+const skipList = document.getElementById("skip-list");
+
+let selectedMealTime = "breakfast";
+let selectedSetting = "any";
+
+document.querySelectorAll("#suggest-time-pills .pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    selectedMealTime = pill.dataset.time;
+    document.querySelectorAll("#suggest-time-pills .pill").forEach((p) => {
+      p.classList.toggle("active", p === pill);
+    });
+  });
+});
+
+document.querySelectorAll("#suggest-setting-pills .pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    selectedSetting = pill.dataset.setting;
+    document.querySelectorAll("#suggest-setting-pills .pill").forEach((p) => {
+      p.classList.toggle("active", p === pill);
+    });
+  });
+});
+
+document.querySelectorAll(".pref-chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    suggestPrefs.value = btn.dataset.pref || "";
+  });
+});
+
+function formatSourceType(sourceType) {
+  const labels = {
+    kibanda_or_shop: "Kibanda / Shop",
+    home_cooked: "Home-cooked",
+    travel_kit: "Travel kit",
+  };
+  return labels[sourceType] || sourceType;
+}
+
+suggestForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  suggestBtn.disabled = true;
+  setStatus(suggestStatus, `Getting ${selectedMealTime} ideas...`);
+  suggestionsResult.hidden = true;
+
+  const recentMeals = loadLoggedMeals()
+    .slice(0, 4)
+    .map((m) => `${m.meal_type}: ${m.meal_summary}`);
+
+  try {
+    const data = await suggestMeals(
+      selectedMealTime,
+      selectedSetting,
+      suggestPrefs.value.trim(),
+      recentMeals
+    );
+    suggestionsHeading.textContent = `${data.meal_time.charAt(0).toUpperCase() + data.meal_time.slice(1)} Suggestions`;
+    suggestionsIntro.textContent = data.intro;
+    suggestionsGrid.innerHTML = "";
+
+    for (const item of data.suggestions) {
+      const card = document.createElement("div");
+      card.className = "suggestion-item";
+      const tagsHtml = (item.tags || [])
+        .map((t) => `<span class="highlight-tag">${t}</span>`)
+        .join("");
+      card.innerHTML = `
+        <div class="suggestion-header">
+          <h3>${item.title}</h3>
+          <span class="badge">${formatSourceType(item.source_type)}</span>
+        </div>
+        <p>${item.description}</p>
+        <p class="suggestion-why">${item.why_it_works}</p>
+        <p class="suggestion-howto"><strong>How:</strong> ${item.how_to_prepare_or_order}</p>
+        <div class="highlights">${tagsHtml}</div>
+      `;
+      suggestionsGrid.appendChild(card);
+    }
+
+    if (data.what_to_skip?.length) {
+      skipList.innerHTML = "";
+      for (const s of data.what_to_skip) {
+        const li = document.createElement("li");
+        li.textContent = s;
+        skipList.appendChild(li);
+      }
+      skipBox.hidden = false;
+    } else {
+      skipBox.hidden = true;
+    }
+
+    suggestionsResult.hidden = false;
+    setStatus(suggestStatus, "");
+  } catch (err) {
+    setStatus(suggestStatus, err.message || "Failed to load suggestions", true);
+  } finally {
+    suggestBtn.disabled = false;
+  }
 });

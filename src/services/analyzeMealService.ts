@@ -9,7 +9,7 @@ import { validateMealAnalysis } from "./guardrails.js";
 
 export const AnalyzeRequestSchema = z.object({
   mealText: z.string().trim().min(2).max(1000),
-  mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]).optional(),
+  mealType: z.enum(["breakfast", "lunch", "supper", "dinner", "snack"]).optional(),
   userTimezone: z.string().default("Africa/Nairobi"),
   modelOverride: z.string().optional(),
 });
@@ -100,7 +100,7 @@ export async function handleAnalyzeMeal(rawBody: unknown) {
     });
   }
 
-  // Step 2: Final structured JSON extraction
+  // Step 2: Final structured qualitative JSON extraction
   const finalResponse = await runModelTurn({
     model: modelOverride,
     contents: [
@@ -109,7 +109,7 @@ export async function handleAnalyzeMeal(rawBody: unknown) {
         role: "user",
         parts: [
           {
-            text: "Return the final verified meal breakdown strictly matching the required JSON schema.",
+            text: "Return the final qualitative meal feedback strictly matching the required JSON schema.",
           },
         ],
       },
@@ -118,7 +118,7 @@ export async function handleAnalyzeMeal(rawBody: unknown) {
       systemInstruction: SYSTEM_INSTRUCTION,
       responseMimeType: "application/json",
       responseSchema: MEAL_ANALYSIS_SCHEMA,
-      temperature: 0.1,
+      temperature: 0.2,
     },
   });
 
@@ -132,7 +132,7 @@ export async function handleAnalyzeMeal(rawBody: unknown) {
   }
 
   console.info(
-    `[meal-analyze] items=${analysis.items.length} db_hit_rate=${(guardrail.hitRate * 100).toFixed(0)}%`
+    `[meal-analyze] items=${analysis.matched_foods.length} db_hit_rate=${(guardrail.hitRate * 100).toFixed(0)}%`
   );
 
   if (!modelOverride) {

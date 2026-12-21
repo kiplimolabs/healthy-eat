@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { searchKenyanFoodDb, getPortionConversion } from "../src/tools/foodTools.js";
 import { validateMealAnalysis } from "../src/services/guardrails.js";
 import { AnalyzeRequestSchema } from "../src/services/analyzeMealService.js";
+import { SuggestRequestSchema } from "../src/services/suggestMealsService.js";
 import { MealLruCache } from "../src/services/cache.js";
 
 describe("Kenyan Food DB Tools", () => {
@@ -27,74 +28,56 @@ describe("Request & Guardrail Validation", () => {
     assert.equal(res.success, false);
   });
 
-  it("accepts valid Kenyan meal analysis and computes DB hit rate", () => {
+  it("validates meal suggestion requests for breakfast, lunch, supper, and snack", () => {
+    const valid = SuggestRequestSchema.safeParse({
+      mealTime: "supper",
+      setting: "home",
+      preferences: "something light",
+      recentMeals: ["lunch: Rice and minji", "supper: Plain spaghetti"],
+    });
+    assert.equal(valid.success, true);
+
+    const invalid = SuggestRequestSchema.safeParse({ mealTime: "brunch" });
+    assert.equal(invalid.success, false);
+  });
+
+  it("accepts valid qualitative meal analysis and computes DB hit rate", () => {
     const result = validateMealAnalysis({
-      meal_summary: "Ugali and sukuma wiki",
-      meal_type: "dinner",
-      items: [
+      meal_summary: "Ugali and sukuma wiki with beef",
+      meal_type: "lunch",
+      heaviness: "moderate",
+      verdict: "great",
+      feedback: "That's a balanced, filling meal with good protein and greens.",
+      highlights: ["Has protein", "Good fiber"],
+      suggestion_tip: "Great balance—just keep hydrated!",
+      matched_foods: [
         {
           raw_mention: "ugali",
           canonical_name: "Ugali (White Maize Meal)",
           matched_food_id: "ke_ugali_white_maize",
-          quantity_label: "1 medium serving",
-          estimated_grams: 280,
-          portion_source: "estimated_default",
-          nutrition: {
-            energy_kcal: 367,
-            protein_g: 7.6,
-            carbs_g: 79.5,
-            fat_g: 2.0,
-            fiber_g: 6.2,
-          },
-          confidence: 0.95,
+        },
+        {
+          raw_mention: "sukuma wiki",
+          canonical_name: "Sukuma Wiki (Sautéed Collard Greens)",
+          matched_food_id: "ke_sukuma_wiki_cooked",
         },
       ],
-      totals: {
-        energy_kcal: 367,
-        protein_g: 7.6,
-        carbs_g: 79.5,
-        fat_g: 2.0,
-        fiber_g: 6.2,
-      },
-      needs_clarification: false,
-      clarification_questions: [],
     });
 
     assert.equal(result.valid, true);
     assert.equal(result.hitRate, 1);
   });
 
-  it("rejects negative macros or implausible gram estimates", () => {
+  it("rejects empty feedback text", () => {
     const result = validateMealAnalysis({
-      meal_summary: "Invalid meal",
+      meal_summary: "Empty",
       meal_type: "snack",
-      items: [
-        {
-          raw_mention: "chapati",
-          canonical_name: "Chapati",
-          matched_food_id: "ke_chapati_brown_white",
-          quantity_label: "1 chapati",
-          estimated_grams: -50,
-          portion_source: "user_specified",
-          nutrition: {
-            energy_kcal: 100,
-            protein_g: 3,
-            carbs_g: 15,
-            fat_g: 3,
-            fiber_g: 1,
-          },
-          confidence: 0.9,
-        },
-      ],
-      totals: {
-        energy_kcal: 100,
-        protein_g: 3,
-        carbs_g: 15,
-        fat_g: 3,
-        fiber_g: 1,
-      },
-      needs_clarification: false,
-      clarification_questions: [],
+      heaviness: "light",
+      verdict: "okay",
+      feedback: "   ",
+      highlights: [],
+      suggestion_tip: "",
+      matched_foods: [],
     });
 
     assert.equal(result.valid, false);

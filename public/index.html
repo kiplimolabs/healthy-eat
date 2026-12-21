@@ -3,119 +3,208 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kenyan Meal Tracker — Gemini Nutrition Analyzer</title>
+    <title>Healthy Eat — Kenyan Meal Coach</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main class="container">
-      <header class="header">
-        <h1>Kenyan Meal Tracker</h1>
+      <!-- FIRST-VISIT NAME ONBOARDING -->
+      <section id="onboarding-card" class="card onboarding-card" hidden>
+        <div class="brand-pill">Healthy Eat</div>
+        <h1>Karibu! What's your name?</h1>
         <p class="subtitle">
-          Log meals in English, Swahili, or Sheng — powered by KFCT 2018 &amp; Gemini
+          Track what you eat and get simple meal ideas.
         </p>
-      </header>
+        <form id="onboarding-form" class="onboarding-form">
+          <input
+            id="user-name-input"
+            type="text"
+            maxlength="40"
+            placeholder="Enter your first name (e.g., Victor)"
+            required
+          />
+          <button type="submit" class="btn-primary">Continue</button>
+        </form>
+      </section>
 
-      <section class="card">
-        <form id="meal-form" class="meal-form">
-          <div class="field">
-            <label for="meal-text">What did you eat?</label>
-            <textarea
-              id="meal-text"
-              rows="3"
-              placeholder="e.g., Ugali, sukuma wiki na robo beef choma"
-              required
-            ></textarea>
-          </div>
-
-          <div class="row">
-            <div class="field">
-              <label for="meal-type">Meal Type</label>
-              <select id="meal-type">
-                <option value="">Auto-detect</option>
-                <option value="breakfast">Breakfast</option>
-                <option value="lunch">Lunch</option>
-                <option value="dinner">Dinner</option>
-                <option value="snack">Snack</option>
-              </select>
+      <!-- MAIN APP -->
+      <div id="app-shell" hidden>
+        <header class="header">
+          <div class="header-top">
+            <div>
+              <div class="brand-pill">Healthy Eat</div>
+              <h1 id="greeting-title">Hey there!</h1>
             </div>
-            <button type="submit" id="analyze-btn" class="btn-primary">
-              Analyze Meal
+            <button type="button" id="change-name-btn" class="btn-ghost">
+              Change name
             </button>
           </div>
-        </form>
+          <p class="subtitle">
+            Log your meals and find what to eat next.
+          </p>
+        </header>
 
-        <div class="examples">
-          <span>Try:</span>
-          <button type="button" class="chip" data-meal="Ugali, sukuma wiki na robo beef choma">
-            Ugali, sukuma wiki na robo beef choma
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="log" role="tab" aria-selected="true">
+            Log a Meal
           </button>
-          <button type="button" class="chip" data-meal="Chapati mbili na madondo">
-            Chapati mbili na madondo
+          <button type="button" class="tab" data-tab="suggest" role="tab" aria-selected="false">
+            Meal Ideas
           </button>
-          <button type="button" class="chip" data-meal="Chai ya rangi bila sukari na mandazi mbili">
-            Chai ya rangi bila sukari na mandazi mbili
-          </button>
-          <button type="button" class="chip" data-meal="Smokie pasua na chipo mwitu">
-            Smokie pasua na chipo mwitu
-          </button>
+        </nav>
+
+        <!-- TAB 1: LOG A MEAL -->
+        <div id="tab-log" class="tab-panel">
+          <section class="card">
+            <form id="meal-form" class="meal-form">
+              <div class="field">
+                <label for="meal-text">What did you eat?</label>
+                <textarea
+                  id="meal-text"
+                  rows="3"
+                  placeholder="e.g., Rice and minji, or ugali with sukuma wiki and boiled chicken"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="meal-type">Meal Time</label>
+                  <select id="meal-type">
+                    <option value="">Auto-detect</option>
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="supper">Supper</option>
+                    <option value="snack">Snack</option>
+                  </select>
+                </div>
+                <button type="submit" id="analyze-btn" class="btn-primary">
+                  Log Meal
+                </button>
+              </div>
+            </form>
+
+            <div class="examples">
+              <span class="examples-label">Try:</span>
+              <button type="button" class="chip" data-meal="Ugali, sukuma wiki na robo beef choma">
+                Ugali, sukuma wiki na choma
+              </button>
+              <button type="button" class="chip" data-meal="Rice and minji">
+                Rice and minji
+              </button>
+              <button type="button" class="chip" data-meal="Chai ya rangi bila sukari na mandazi mbili">
+                Chai ya rangi na mandazi
+              </button>
+              <button type="button" class="chip" data-meal="Plain spaghetti">
+                Plain spaghetti
+              </button>
+            </div>
+
+            <p id="status-msg" class="status" hidden></p>
+          </section>
+
+          <section id="feedback-card" class="card animate-in" hidden>
+            <div class="card-header">
+              <h2 id="meal-summary"></h2>
+              <div class="badges">
+                <span id="heaviness-badge" class="badge"></span>
+                <span id="verdict-badge" class="badge badge-verdict"></span>
+              </div>
+            </div>
+
+            <p id="meal-feedback" class="feedback-text"></p>
+
+            <div id="highlights-row" class="highlights"></div>
+
+            <div id="tip-box" class="tip-box">
+              <strong>Tip:</strong> <span id="suggestion-tip"></span>
+            </div>
+
+            <div class="actions">
+              <button type="button" id="confirm-log-btn" class="btn-primary">
+                Save Meal
+              </button>
+            </div>
+          </section>
+
+          <section id="logged-section" class="card" hidden>
+            <div class="card-header">
+              <h2>Recent Meals</h2>
+              <button type="button" id="clear-log-btn" class="btn-link">Clear</button>
+            </div>
+            <ul id="logged-list" class="logged-list"></ul>
+          </section>
         </div>
 
-        <p id="status-msg" class="status" hidden></p>
-      </section>
+        <!-- TAB 2: MEAL SUGGESTIONS -->
+        <div id="tab-suggest" class="tab-panel" hidden>
+          <section class="card">
+            <form id="suggest-form" class="meal-form">
+              <div class="field">
+                <label>Meal time</label>
+                <div class="meal-time-pills" id="suggest-time-pills">
+                  <button type="button" class="pill active" data-time="breakfast">Breakfast</button>
+                  <button type="button" class="pill" data-time="lunch">Lunch</button>
+                  <button type="button" class="pill" data-time="supper">Supper</button>
+                  <button type="button" class="pill" data-time="snack">Snack</button>
+                </div>
+              </div>
 
-      <section id="confirmation-card" class="card" hidden>
-        <div class="card-header">
-          <h2>Review &amp; Confirm Meal</h2>
-          <span id="meal-type-badge" class="badge"></span>
+              <div class="field">
+                <label>Where are you?</label>
+                <div class="meal-time-pills" id="suggest-setting-pills">
+                  <button type="button" class="pill active" data-setting="any">Any</button>
+                  <button type="button" class="pill" data-setting="home">Cooking at home</button>
+                  <button type="button" class="pill" data-setting="kibanda">Kibanda / Eating out</button>
+                  <button type="button" class="pill" data-setting="travel">Traveling (on the road)</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="suggest-prefs">Anything specific? (optional)</label>
+                <input
+                  id="suggest-prefs"
+                  type="text"
+                  placeholder="e.g., light on the stomach, arrived home tired, have matoke"
+                />
+                <div class="examples">
+                  <span class="examples-label">Quick:</span>
+                  <button type="button" class="pref-chip" data-pref="gentle on stomach, light">
+                    Gentle on stomach
+                  </button>
+                  <button type="button" class="pref-chip" data-pref="tired, quick 5-minute meal">
+                    Tired / quick
+                  </button>
+                  <button type="button" class="pref-chip" data-pref="smooth digestion, high fiber">
+                    Smooth digestion
+                  </button>
+                  <button type="button" class="pref-chip" data-pref="high protein, filling">
+                    High protein
+                  </button>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button type="submit" id="suggest-btn" class="btn-primary">
+                  Show Ideas
+                </button>
+              </div>
+            </form>
+
+            <p id="suggest-status" class="status" hidden></p>
+          </section>
+
+          <section id="suggestions-result" class="card animate-in" hidden>
+            <h2 id="suggestions-heading">Meal Ideas</h2>
+            <p id="suggestions-intro" class="subtitle"></p>
+            <div id="suggestions-grid" class="suggestions-grid"></div>
+            <div id="skip-box" class="skip-box" hidden>
+              <strong>Skip for now:</strong>
+              <ul id="skip-list"></ul>
+            </div>
+          </section>
         </div>
-        <p id="meal-summary" class="summary"></p>
-
-        <div id="clarification-box" class="clarification" hidden>
-          <strong>Clarification suggested:</strong>
-          <ul id="clarification-list"></ul>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Portion (g)</th>
-                <th>Kcal</th>
-                <th>Protein</th>
-                <th>Carbs</th>
-                <th>Fat</th>
-                <th>Fiber</th>
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody id="items-body"></tbody>
-            <tfoot>
-              <tr>
-                <th>Totals</th>
-                <th id="total-grams">0g</th>
-                <th id="total-kcal">0</th>
-                <th id="total-protein">0g</th>
-                <th id="total-carbs">0g</th>
-                <th id="total-fat">0g</th>
-                <th id="total-fiber">0g</th>
-                <th></th>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <div class="actions">
-          <button type="button" id="confirm-log-btn" class="btn-primary">
-            Confirm &amp; Log Meal
-          </button>
-        </div>
-      </section>
-
-      <section id="logged-section" class="card" hidden>
-        <h2>Today's Logged Meals</h2>
-        <ul id="logged-list" class="logged-list"></ul>
-      </section>
+      </div>
     </main>
 
     <script type="module" src="/app.js"></script>

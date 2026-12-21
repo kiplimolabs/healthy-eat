@@ -19,13 +19,10 @@ async function main() {
     }
 
     const body = res.body as MealAnalysisResponse;
-    const matched = body.items.filter((i) => i.matched_food_id !== null).length;
-    console.log(`Summary: ${body.meal_summary}`);
-    console.log(`Totals: ${body.totals.energy_kcal} kcal | Items: ${body.items.length} | DB Hit: ${matched}/${body.items.length}`);
-    console.log(`Needs clarification: ${body.needs_clarification}`);
-    if (body.clarification_questions.length > 0) {
-      console.log(`Questions: ${body.clarification_questions.join(" | ")}`);
-    }
+    const matched = body.matched_foods.filter((i) => i.matched_food_id !== null).length;
+    console.log(`Summary: ${body.meal_summary} (${body.heaviness} | ${body.verdict})`);
+    console.log(`Feedback: ${body.feedback}`);
+    console.log(`Tip: ${body.suggestion_tip} | DB Hit: ${matched}/${body.matched_foods.length}`);
   }
 }
 
