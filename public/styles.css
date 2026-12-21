@@ -441,6 +441,13 @@ input[type="text"]:focus {
   color: var(--muted);
 }
 
+.footer {
+  margin-top: 2rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
 /* Mobile responsiveness */
 @media (max-width: 600px) {
   .container {
