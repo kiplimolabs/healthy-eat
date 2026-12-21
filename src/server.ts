@@ -10,15 +10,22 @@ const app = express();
 const port = Number(process.env.PORT || 8080);
 const allowedOrigin = process.env.ALLOWED_ORIGIN || `http://localhost:${port}`;
 
+const createHelmet =
+  (helmet as unknown as { default?: (opts?: Record<string, unknown>) => express.RequestHandler })
+    .default ?? (helmet as unknown as (opts?: Record<string, unknown>) => express.RequestHandler);
+const createRateLimit =
+  (rateLimit as unknown as { default?: (opts?: Record<string, unknown>) => express.RequestHandler })
+    .default ?? (rateLimit as unknown as (opts?: Record<string, unknown>) => express.RequestHandler);
+
 app.use(
-  helmet({
+  createHelmet({
     contentSecurityPolicy: false,
   })
 );
 app.use(cors({ origin: allowedOrigin }));
 app.use(express.json({ limit: "64kb" }));
 
-const analyzeLimiter = rateLimit({
+const analyzeLimiter = createRateLimit({
   windowMs: 60 * 1000,
   max: 30,
   standardHeaders: true,
